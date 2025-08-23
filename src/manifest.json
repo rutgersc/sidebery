@@ -482,6 +482,11 @@
       }
     ]
   },
+  "externally_connectable": {
+    "ids": [
+      "*"
+    ]
+  },
   "background": {
     "page": "bg/background.html"
   }

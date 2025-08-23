@@ -155,8 +155,8 @@ export function resetErrors(): void {
 /**
  * Keybindings router
  */
-function onCmd(name: string): void {
-  if (!Windows.focused) return
+export function onCmd(name: string, allowUnfocusedWindow: boolean): void {
+  if (!Windows.focused && !allowUnfocusedWindow) return
 
   let kb: Command | undefined = Keybindings.reactive.byName[name]
   if (!kb) kb = Keybindings.reactive.list.find(k => k.name === name)

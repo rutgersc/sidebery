@@ -16,6 +16,7 @@ import { versionToInt } from 'src/services/info.actions'
 import { Menu } from 'src/services/menu'
 import { WebReq } from 'src/services/web-req'
 import { Sync } from 'src/services/_services'
+import { ExternalMessages } from 'src/services/externalMessages'
 
 void (async function main() {
   Info.setInstanceType(InstanceType.bg)
@@ -80,6 +81,7 @@ void (async function main() {
   Favicons.loadFavicons()
   Menu.setupListeners()
   Snapshots.scheduleSnapshots()
+  ExternalMessages.setupExternalMessageListener()
 
   // Update title preface on sidebar connection/disconnection
   IPC.onConnected(InstanceType.sidebar, winId => {

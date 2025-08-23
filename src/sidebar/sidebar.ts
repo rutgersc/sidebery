@@ -26,6 +26,7 @@ import SidebarRoot from './sidebar.vue'
 import { Snapshots } from 'src/services/snapshots'
 import { updateWebReqHandlers } from 'src/services/web-req.fg'
 import { Sync } from 'src/services/_services'
+import { onCmd } from 'src/services/keybindings.actions'
 
 async function main(): Promise<void> {
   Info.setInstanceType(InstanceType.sidebar)
@@ -41,6 +42,7 @@ async function main(): Promise<void> {
     getTabs: Tabs.getTabs,
     detachTabs: Tabs.detachTabs,
     getTabsTreeData: Tabs.getTabsTreeData,
+    onCmd: onCmd,
     moveTabsToThisWin: Tabs.moveToThisWin,
     openTabs: Tabs.open,
     handleReopening: Tabs.handleReopening,

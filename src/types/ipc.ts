@@ -9,6 +9,7 @@ import { Windows } from 'src/services/windows'
 import { Store } from 'src/services/storage'
 import { DetachedTabsInfo } from 'src/services/tabs.fg.move'
 import { Sync } from 'src/services/_services'
+import { onCmd } from 'src/services/keybindings.actions'
 
 export const enum InstanceType {
   unknown = -1,
@@ -81,6 +82,8 @@ export type PanelConfigPopupActions = {
 }
 
 export type SidebarActions = {
+  onCmd: typeof onCmd
+
   reloadTab: (tab: Tab) => void
   queryTab: (props: Partial<Tab>) => Tab | null
   getTabs: (tabIds?: ID[]) => Tab[] | undefined

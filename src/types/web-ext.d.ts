@@ -105,6 +105,22 @@ declare namespace browser {
     type ConnectListener = (port: Port) => void
     type UpdateAvailableListener = (details: UpdateDetails) => void
 
+    interface OnMessageExternalEvent {
+      addListener: (
+        listener: (
+          message: any,
+          sender: {
+            id: string
+            tab: { windowId: number }
+          },
+          sendResponse: (response?: any) => void
+        ) => void
+      ) => void
+      removeListener?: (listener: (...args: any[]) => void) => void
+      hasListener?: (listener: (...args: any[]) => boolean) => boolean
+    }
+
+    const onMessageExternal: OnMessageExternalEvent
     const onMessage: PortEventTarget
     const onConnect: PortEventTarget
     const onUpdateAvailable: EventTarget<UpdateAvailableListener>
