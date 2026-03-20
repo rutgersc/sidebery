@@ -134,6 +134,8 @@ export function openPanelPopup(conf: Partial<T.PanelConfig>, index?: number): Pr
       Utils.updateObject(panelConfig, conf, conf)
     }
 
+    console.log("openPanelPopup", panel, panelConfig)
+
     reactive.panelConfigPopup = {
       config: panelConfig,
       index,

@@ -53,24 +53,38 @@
   NotificationsPopup
 
   .top-horizontal-box(v-if="navBarHorizontal")
-    NavigationBar.-top
+    NavigationBar.-top(:panelBarIndex = 0)
 
   SearchBar(v-if="navBarHorizontal" v-show="Settings.state.searchBarMode !== 'none'")
 
   .main-box
     .left-vertical-box(v-if="pinnedTabsBarLeft || navBarLeft")
       PinnedTabsBar(v-if="pinnedTabsBarLeft")
-      NavigationBar.-vert(v-if="navBarLeft")
+      NavigationBar.-vert(v-if="navBarLeft")(:panelBarIndex = 0)
 
     .central-box
       PinnedTabsBar(v-if="pinnedTabsBarTop")
+      .more-stuff
+        PinnedTabsBar
       SearchBar(v-if="!navBarHorizontal" v-show="Settings.state.searchBarMode !== 'none'")
-      .panel-box(ref="panelBoxEl" @wheel.passive="onWheel")
+      .panel-box(ref="panelBoxEl" @wheel.passive="onWheel" :style="{ flexGrow: 1 - pane2Flex }")
         component.panel(
           v-for="(panel, i) in panels"
           :key="panel.id"
           :is="getPanelComponent(panel)"
-          :data-pos="getPanelPos(i, panel.id)"
+          :data-pos="getPanelPos(i, panel.id, 0)"
+          :panelBarIndex="0"
+          :panel="panel")
+
+      .pane-splitter(@mousedown="onSplitterMouseDown")
+      NavigationBar(:panelBarIndex=1)
+      .panel-box(ref="panelBoxEl2" @wheel.passive="onWheel" :style="{ flexGrow: pane2Flex }")
+        component.panel(
+          v-for="(panel, i) in panels"
+          :key="panel.id"
+          :is="getPanelComponent(panel)"
+          :data-pos="getPanelPos(i, panel.id, 1)"
+          :panelBarIndex="1"
           :panel="panel")
 
       Transition(name="bottom-bar")
@@ -105,7 +119,7 @@
 
     .right-vertical-box(v-if="pinnedTabsBarRight || navBarRight")
       PinnedTabsBar(v-if="pinnedTabsBarRight")
-      NavigationBar.-vert(v-if="navBarRight")
+      NavigationBar.-vert(v-if="navBarRight")(:panelBarIndex = 0)
 
   teleport(
     v-if="Settings.state.selLen && Sidebar.reactive.selLenBadgeTarget && Sidebar.reactive.selLen"
@@ -159,7 +173,33 @@ import SubPanel from './components/sub-panel.vue'
 
 const rootEl = ref<HTMLElement | null>(null)
 const panelBoxEl = ref<HTMLElement | null>(null)
+const panelBoxEl2 = ref<HTMLElement | null>(null)
 const rrc = ref(0)
+const pane2Flex = ref(0.3)
+
+function onSplitterMouseDown(e: MouseEvent) {
+  e.preventDefault()
+  const box1 = panelBoxEl.value
+  const box2 = panelBoxEl2.value
+  if (!box1 || !box2) return
+
+  const startY = e.clientY
+  const startH1 = box1.offsetHeight
+  const startH2 = box2.offsetHeight
+  const totalH = startH1 + startH2
+
+  const onMouseMove = (me: MouseEvent) => {
+    const delta = me.clientY - startY
+    const newH1 = Math.max(totalH * 0.1, Math.min(totalH * 0.9, startH1 + delta))
+    pane2Flex.value = (totalH - newH1) / totalH
+  }
+  const onMouseUp = () => {
+    document.removeEventListener('mousemove', onMouseMove)
+    document.removeEventListener('mouseup', onMouseUp)
+  }
+  document.addEventListener('mousemove', onMouseMove)
+  document.addEventListener('mouseup', onMouseUp)
+}
 
 let animations = !Settings.state.animations ? 'none' : Settings.state.animationSpeed || 'fast'
 let pinnedTabsBarTop = Settings.state.pinnedTabsPosition === 'top'
@@ -212,6 +252,10 @@ const panels = computed<Panel[]>(() => {
   }
   return output
 })
+
+
+
+
 
 function updSidebarEls() {
   if (panelBoxEl.value) Sidebar.setPanelsBoxEl(panelBoxEl.value)
@@ -413,13 +457,29 @@ function onMouseUp(e: MouseEvent): void {
 }
 
 type PanelPosition = 'left' | 'center' | 'right'
-function getPanelPos(i: number, panelId: ID): PanelPosition {
-  if (panelId === Sidebar.reactive.activePanelId) return 'center'
-  if (i === -1) return 'right'
+function getPanelPos(i: number, panelId: ID, panelBarIndex: number): PanelPosition {
 
-  const activePanel = Sidebar.panelsById[Sidebar.activePanelId]
-  if (activePanel && i > activePanel.index) return 'right'
-  else return 'left'
+  const activepanelId = panelBarIndex == 0
+    ? Sidebar.reactive.activePanelId
+    : Sidebar.reactive.activePanelId2;
+
+  if (panelId === activepanelId) {
+    return 'center'
+  }
+  if (i === -1) {
+    return 'right'
+  }
+
+  const activepanelIdUnreactive = panelBarIndex == 0
+    ? Sidebar.activePanelId
+    : Sidebar.activePanelId2;
+
+  const activePanel = Sidebar.panelsById[activepanelIdUnreactive]
+  if (activePanel && i > activePanel.index) {
+    return 'right'
+  }
+
+  return 'left'
 }
 
 let onBSPBDragLeaveTimeout: number | undefined

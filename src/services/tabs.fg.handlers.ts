@@ -1714,11 +1714,13 @@ function onTabActivated(info: browser.tabs.ActiveInfo): void {
     panel.reactive.updated = panel.updatedTabs.length > 0
   }
 
-  // Switch to activated tab's panel
+  // Switch to activated tab's panel (skip if already visible in pane 2)
   const activePanel = Sidebar.panelsById[Sidebar.activePanelId]
   const switchPanel = Settings.state.switchPanelAfterSwitchingTab !== 'no'
+  const alreadyInPane2 = Sidebar.activePanelId2 === panel.id
   if (
     switchPanel &&
+    !alreadyInPane2 &&
     (!tab.pinned || Settings.state.pinnedTabsPosition === 'panel') &&
     !activePanel?.lockedPanel &&
     !Sidebar.switchingLock

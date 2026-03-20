@@ -7,7 +7,7 @@
   data-type="tabs"
   :id="'nav' + item.id"
   :data-updated="isUpdated"
-  :data-active="Sidebar.reactive.activePanelId === props.item.id"
+  :data-active="isActive"
   :data-index="inlineIndex"
   :data-color="item.reactive.color"
   :data-sel="item.id === Sidebar.reactive.selectedNavId"
@@ -41,7 +41,7 @@
   draggable="true"
   data-class="panel"
   :id="'nav' + item.id"
-  :data-active="Sidebar.reactive.activePanelId === props.item.id"
+  :data-active="isActive"
   :data-index="inlineIndex"
   :data-color="item.reactive.color"
   :data-type="NavItemTypeNames[item.type] ?? item.type"
@@ -125,7 +125,13 @@ const NavItemTypeNames = {
 
 const emit = defineEmits(['dragstart', 'drop', 'mousedown', 'mouseup', 'contextmenu'])
 
-const props = defineProps<{ item: NavItem; dndType: string; inlineIndex?: number }>()
+const props = defineProps<{ item: NavItem; dndType: string; inlineIndex?: number; panelBarIndex?: number }>()
+
+const isActive = computed(() =>
+  props.item.id === ((props.panelBarIndex ?? 0) === 0
+    ? Sidebar.reactive.activePanelId
+    : Sidebar.reactive.activePanelId2)
+)
 
 const bookmarksBadge =
   props.item.type === E.PanelType.bookmarks &&
@@ -133,7 +139,7 @@ const bookmarksBadge =
 
 const isUpdated = computed<boolean>(() => {
   if (Utils.isTabsPanel(props.item)) {
-    return Sidebar.reactive.activePanelId !== props.item.id && props.item.reactive.updated
+    return !isActive.value && props.item.reactive.updated
   }
   return false
 })

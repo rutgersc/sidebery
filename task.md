@@ -1,0 +1,2 @@
+this is the sidebery repository. It is a vertical tabs addon for firefox that runs in a firefox sidebar. It lists tabs vertically in what it calls a "TabsPanel". There can be multiple TabsPanels, each one is added to the panel-box in src\sidebar\sidebar.vue.
+I want to now have two (or more) tabspanels underneath eachother. Figure out how to make this possible.

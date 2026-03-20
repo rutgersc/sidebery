@@ -67,7 +67,7 @@ interface BookmarksGroup {
 
 let scrollBoxEl: HTMLElement | undefined
 
-const props = defineProps<{ panel: T.BookmarksPanel }>()
+const props = defineProps<{ panel: T.BookmarksPanel; panelBarIndex?: number }>()
 
 const scrollBox = ref<T.ScrollBoxComponent | null>(null)
 const state = reactive({
@@ -76,7 +76,11 @@ const state = reactive({
   expandedHistoryGroups: [true, true],
 })
 
-const isActive = computed<boolean>(() => props.panel.id === Sidebar.reactive.activePanelId)
+const isActive = computed<boolean>(() =>
+  props.panel.id === ((props.panelBarIndex ?? 0) === 0
+    ? Sidebar.reactive.activePanelId
+    : Sidebar.reactive.activePanelId2)
+)
 const isFiltering = computed<boolean>(() => Search.reactive.active)
 const root = computed(
   () => props.panel.reactive.filteredBookmarkIds ?? props.panel.reactive.bookmarkIds ?? []

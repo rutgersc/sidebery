@@ -1,6 +1,6 @@
 <template lang="pug">
 .NavigationBar(
-  id="nav_bar"
+  :id="'nav_bar' + (props.panelBarIndex > 0 ? '_' + props.panelBarIndex : '')"
   ref="el"
   tabindex="-1"
   :data-overflowed="nav?.inlineOverflowed"
@@ -13,6 +13,7 @@
       :key="item.id"
       :item="item"
       :inlineIndex="getBtnInlineIndex(i)"
+      :panelBarIndex="props.panelBarIndex"
       :dndType="'nav-item'"
       @dragstart="onNavDragStart($event, item)"
       @drop="onNavItemDrop(item)"
@@ -25,6 +26,7 @@
       v-for="(item, i) in nav.visibleStaticButtons"
       :key="item.id"
       :item="item"
+      :panelBarIndex="props.panelBarIndex"
       :dndType="'nav-item'"
       @dragstart="onNavDragStart($event, item)"
       @drop="onNavItemDrop(item)"
@@ -47,6 +49,7 @@
           v-for="item in nav?.visibleItems.filter((_, i) => getBtnInlineIndex(i) === -1)"
           :key="item.id"
           :item="item"
+          :panelBarIndex="props.panelBarIndex"
           :dndType="'hidden-panel'"
           @dragstart="onNavDragStart($event, item)"
           @drop="onNavItemDrop(item)"
@@ -57,6 +60,7 @@
           v-for="item in nav?.hiddenPanels"
           :key="item.id"
           :item="item"
+          :panelBarIndex="props.panelBarIndex"
           :dndType="'hidden-panel'"
           @dragstart="onNavDragStart($event, item)"
           @drop="onNavItemDrop(item)"
@@ -67,6 +71,7 @@
           v-for="item in nav?.hiddenStaticButtons"
           :key="item.id"
           :item="item"
+          :panelBarIndex="props.panelBarIndex"
           :dndType="'nav-item'"
           @dragstart="onNavDragStart($event, item)"
           @drop="onNavItemDrop(item)"
@@ -98,6 +103,8 @@ import * as Popups from 'src/services/popups.fg'
 import * as Logs from 'src/services/logs'
 import * as Sync from 'src/services/sync.fg'
 import NavItemComponent from './nav-item.vue'
+
+const props = defineProps<{ panelBarIndex: number; }>()
 
 const HIDDEN_PANELS_BTN: T.NavBtn = {
   id: 'hidden_panels_btn',
@@ -307,7 +314,7 @@ function selectPanel(dir: 1 | -1) {
     if (Sidebar.panelsById[firstSelId]) selPanelId = firstSelId
   }
   if (selPanelId === undefined || !Sidebar.panelsById[selPanelId]) {
-    selPanelId = Sidebar.activePanelId
+    selPanelId = props.panelBarIndex === 0 ? Sidebar.activePanelId : Sidebar.activePanelId2
   }
 
   const selectedPanel: T.Panel | undefined = Sidebar.panelsById[selPanelId]
@@ -414,7 +421,9 @@ function getBtnInlineIndex(index: number): number {
   if (!visMax) return -1
 
   const visItems = nav.value?.visibleItems
-  const activePanelId = Sidebar.reactive.activePanelId
+  const activePanelId = props.panelBarIndex === 0
+    ? Sidebar.reactive.activePanelId
+    : Sidebar.reactive.activePanelId2
   let activeIndex = visItems.findIndex(btn => btn.id === activePanelId)
   if (activeIndex === -1) activeIndex = 0
   const halfCap = Math.floor(visMax / 2)
@@ -599,7 +608,10 @@ function onNavMouseUp(e: MouseEvent, item: T.NavItem, inHiddenBar?: boolean) {
 
   // Left
   if (e.button === 0) {
-    const isSwitchingPanel = !!panel && Sidebar.activePanelId !== item.id
+    const currentActivePanelId = props.panelBarIndex === 0
+      ? Sidebar.activePanelId
+      : Sidebar.activePanelId2
+    const isSwitchingPanel = !!panel && currentActivePanelId !== item.id
 
     if (isHiddenPanels) {
       if (Sidebar.reactive.hiddenPanelsPopup) Sidebar.closeHiddenPanelsPopup()
@@ -621,7 +633,7 @@ function onNavMouseUp(e: MouseEvent, item: T.NavItem, inHiddenBar?: boolean) {
 
     if (isSwitchingPanel) {
       if (Sidebar.reactive.hiddenPanelsPopup) Sidebar.reactive.hiddenPanelsPopup = false
-      return Sidebar.switchToPanel(item.id)
+      return Sidebar.switchToPanel(item.id, undefined, undefined, props.panelBarIndex)
     }
     if (isBookmarks) {
       if (Settings.state.navActBookmarksPanelLeftClickAction === 'scroll') {

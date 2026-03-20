@@ -32,7 +32,7 @@ Firefox extension for managing tabs and bookmarks in sidebar.
 **Stable** (v5.5.0):
 [Release page](https://github.com/mbnuqw/sidebery/releases/tag/v5.5.0) |
 [Addon page](https://addons.mozilla.org/firefox/addon/sidebery/) |
-[Install](https://addons.mozilla.org/firefox/downloads/file/4688454/sidebery-5.5.0.xpi) (reviewed by Mozilla)  
+[Install](https://addons.mozilla.org/firefox/downloads/file/4688454/sidebery-5.5.0.xpi) (reviewed by Mozilla)
 **Nightly** (v5.5.0.1):
 [Install](https://github.com/mbnuqw/sidebery/releases/download/v5.5.0/sidebery-5.5.0.1.xpi)
 > [!NOTE]
@@ -283,9 +283,11 @@ After creating the Add-on archive, you can then use the version in Firefox as fo
 
 > Prerequisites: latest LTS Node.js version
 
-Install dependencies: `npm install`  
-Build and watch for changes: `npm run dev`  
+Install dependencies: `npm install`
+Build and watch for changes: `npm run dev`
 Run browser with Add-on: `npm run dev.run -- <firefox-executable>`
+
+"C:\Program Files\Mozilla Firefox\firefox.exe"
 
 ## Donate
 
