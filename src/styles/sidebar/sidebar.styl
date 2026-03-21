@@ -141,6 +141,15 @@ body
   flex-grow: 1
   flex-shrink: 1
 
+.pane-splitter
+  width: 100%
+  height: 6px
+  cursor: ns-resize
+  flex-shrink: 0
+  background: var(--border, rgba(128,128,128,0.4))
+  &:hover
+    background: var(--accent, rgba(128,128,128,0.6))
+
 .panel
   position: absolute
   contain: content

@@ -34,7 +34,7 @@
     v-if="Settings.state.showNewTabBtns && Settings.state.newTabBarPosition === 'bottom'"
     :panel="panel")
 
-  .bottom-bar-space(v-if="bottomBarSpaceNeeded")
+  .bottom-bar-space(v-if="bottomBarSpaceNeeded && (panelBarIndex ?? 0) === 0")
 
   PanelPlaceholder(
     :isMsg="Search.reactive.active && panel.reactive.filteredLen === 0"
