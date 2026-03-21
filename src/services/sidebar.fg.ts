@@ -28,7 +28,6 @@ export interface SidebarReactiveState {
   nav: ID[]
 
   activePanelId: ID
-  activePanelId2: ID
 
   horNavWidth: number
   navBtnWidth: number
@@ -55,7 +54,6 @@ export let reactive: SidebarReactiveState = {
   nav: [],
 
   activePanelId: D.NOID,
-  activePanelId2: D.NOID,
 
   horNavWidth: 0,
   navBtnWidth: 0,
@@ -80,10 +78,6 @@ export const setActivePanelId = (id: ID) => {
   reactive.activePanelId = activePanelId = id
   IPC.bg('setActivePanelId', Windows.id, id)
   saveActivePanelDebounced(1000)
-}
-export let activePanelId2 = D.NOID
-export const setActivePanelId2 = (id: ID) => {
-  reactive.activePanelId2 = activePanelId2 = id
 }
 export let prevActivePanelId = D.NOID
 export let prevTabsPanelId = D.NOID
@@ -253,13 +247,6 @@ export async function loadPanels(): Promise<void> {
     if (tabsPanel) setActivePanelId(tabsPanel.id)
     else setActivePanelId(panels[0]?.id ?? D.NOID)
     prevActivePanelId = activePanelId
-  }
-
-  // Initialize second pane: prefer a different tabs panel, fallback to same as pane 1
-  const secondPanel = panels.find(p => p.id !== activePanelId && p.type === E.PanelType.tabs)
-    ?? panelsById[activePanelId]
-  if (secondPanel) {
-    setActivePanelId2(secondPanel.id)
   }
 
   ready = true
@@ -1185,23 +1172,9 @@ async function updateSidebar(newConfig?: T.SidebarConfig): Promise<void> {
   else turnOffBeforeRequestHandler()
 }
 
-export function activatePanel(panelId: ID, loadPanels = true, keepSearching?: boolean, panelBarIndex?: number): void {
-  // Secondary pane: just swap the ID, skip all side effects
-  if (panelBarIndex && panelBarIndex > 0) {
-    if (activePanelId2 === panelId) return
-    const panel = panelsById[panelId]
-    if (!panel) return
-    if (loadPanels && !panel.ready) {
-      if (Utils.isTabsPanel(panel)) Tabs.load()
-      else if (panel.type === E.PanelType.bookmarks) Bookmarks.load()
-      else if (panel.type === E.PanelType.history) History.load()
-      else if (panel.type === E.PanelType.sync) Sync.load()
-    }
-    setActivePanelId2(panelId)
-    return
-  }
-
+export function activatePanel(panelId: ID, loadPanels = true, keepSearching?: boolean): void {
   if (activePanelId === panelId) return
+  // Logs.info('Sidebar.activatePanel', panelId, loadPanels)
 
   const prevPanel = panelsById[activePanelId]
   const panel = panelsById[panelId]
@@ -1287,36 +1260,33 @@ export function updatePanelBoundsDebounced(delay = 256): void {
 export function switchToPanel(
   id: ID,
   withoutTabActivation?: boolean,
-  withoutTabCreation?: boolean,
-  panelBarIndex?: number
+  withoutTabCreation?: boolean
 ): void {
   Menu.close()
   if (!DnD.reactive.isStarted) Selection.resetSelection()
-  activatePanel(id, true, undefined, panelBarIndex)
+  activatePanel(id)
 
-  if (!panelBarIndex || panelBarIndex <= 0) {
-    const panel = panelsById[id]
-    if (
-      !withoutTabCreation &&
-      Utils.isTabsPanel(panel) &&
-      (panel.noEmpty || Settings.state.hideInact || Settings.state.hideEmptyPanels) &&
-      !panel.tabs.length &&
-      !panel.pinnedTabs.length
-    ) {
-      Tabs.createTabInPanel(panel)
-    }
+  const panel = panelsById[id]
+  if (
+    !withoutTabCreation &&
+    Utils.isTabsPanel(panel) &&
+    (panel.noEmpty || Settings.state.hideInact || Settings.state.hideEmptyPanels) &&
+    !panel.tabs.length &&
+    !panel.pinnedTabs.length
+  ) {
+    Tabs.createTabInPanel(panel)
+  }
 
-    if (
-      Utils.isTabsPanel(panel) &&
-      Settings.state.activateLastTabOnPanelSwitching &&
-      !withoutTabActivation &&
-      !Search.active
-    ) {
-      // Do not switch tab if the current active tab is globally pinned
-      const actTab = Tabs.byId[Tabs.activeId]
-      if (actTab && (!actTab.pinned || Settings.state.pinnedTabsPosition === 'panel')) {
-        Tabs.activateLastActiveTabOf(id)
-      }
+  if (
+    Utils.isTabsPanel(panel) &&
+    Settings.state.activateLastTabOnPanelSwitching &&
+    !withoutTabActivation &&
+    !Search.active
+  ) {
+    // Do not switch tab if the current active tab is globally pinned
+    const actTab = Tabs.byId[Tabs.activeId]
+    if (actTab && (!actTab.pinned || Settings.state.pinnedTabsPosition === 'panel')) {
+      Tabs.activateLastActiveTabOf(id)
     }
   }
 

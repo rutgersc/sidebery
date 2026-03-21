@@ -67,7 +67,7 @@
       .more-stuff
         PinnedTabsBar
       SearchBar(v-if="!navBarHorizontal" v-show="Settings.state.searchBarMode !== 'none'")
-      .panel-box(ref="panelBoxEl" @wheel.passive="onWheel" :style="{ flexGrow: 1 - pane2Flex }")
+      .panel-box(ref="panelBoxEl" @wheel.passive="onWheel" :style="pane1Style")
         component.panel(
           v-for="(panel, i) in panels"
           :key="panel.id"
@@ -78,7 +78,7 @@
 
       .pane-splitter(@mousedown="onSplitterMouseDown")
       NavigationBar(:panelBarIndex=1)
-      .panel-box(ref="panelBoxEl2" @wheel.passive="onWheel" :style="{ flexGrow: pane2Flex }")
+      .panel-box(ref="panelBoxEl2" @wheel.passive="onWheel" :style="pane2Style")
         component.panel(
           v-for="(panel, i) in panels"
           :key="panel.id"
@@ -175,7 +175,10 @@ const rootEl = ref<HTMLElement | null>(null)
 const panelBoxEl = ref<HTMLElement | null>(null)
 const panelBoxEl2 = ref<HTMLElement | null>(null)
 const rrc = ref(0)
-const pane2Flex = ref(0.3)
+const pane2Ratio = ref(0.3)
+
+const pane1Style = computed(() => ({ flexGrow: 1 - pane2Ratio.value }))
+const pane2Style = computed(() => ({ flexGrow: pane2Ratio.value }))
 
 function onSplitterMouseDown(e: MouseEvent) {
   e.preventDefault()
@@ -191,7 +194,7 @@ function onSplitterMouseDown(e: MouseEvent) {
   const onMouseMove = (me: MouseEvent) => {
     const delta = me.clientY - startY
     const newH1 = Math.max(totalH * 0.1, Math.min(totalH * 0.9, startH1 + delta))
-    pane2Flex.value = (totalH - newH1) / totalH
+    pane2Ratio.value = (totalH - newH1) / totalH
   }
   const onMouseUp = () => {
     document.removeEventListener('mousemove', onMouseMove)

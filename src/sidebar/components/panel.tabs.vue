@@ -9,7 +9,7 @@
   @drop="onDrop")
   PinnedTabsBar(v-if="panel.reactive.pinnedTabIds.length" :panel="panel")
   ScrollBox(ref="scrollBox" :preScroll="D.PRE_SCROLL")
-    DragAndDropPointer(:panelId="panel.id" :subPanel="false")
+    DragAndDropPointer(v-if="(panelBarIndex ?? 0) === 0" :panelId="panel.id" :subPanel="false")
     AnimatedTabList(:panel="panel")
       .tab-preview(
         v-if="Tabs.reactive.inlinePreviewPinnedImg"
@@ -63,7 +63,7 @@ import NewTabBar from './bar.new-tab.vue'
 import DragAndDropPointer from './dnd-pointer.vue'
 import AnimatedTabList from './animated-tab-list.vue'
 
-const props = defineProps<{ panel: TabsPanel }>()
+const props = defineProps<{ panel: TabsPanel; panelBarIndex?: number }>()
 const scrollBox = ref<ScrollBoxComponent | null>(null)
 const bottomBarSpaceNeeded =
   Settings.state.subPanelRecentlyClosedBar ||
@@ -72,7 +72,7 @@ const bottomBarSpaceNeeded =
 let scrollBoxEl: HTMLElement | null = null
 
 onMounted(() => {
-  if (scrollBox.value) {
+  if (scrollBox.value && (props.panelBarIndex ?? 0) === 0) {
     Sidebar.setPanelScrollBox(props.panel.id, scrollBox.value)
     scrollBoxEl = scrollBox.value.getScrollBox()
     if (scrollBoxEl) Sidebar.setPanelEls(props.panel.id, { scrollBox: scrollBoxEl })

@@ -104,7 +104,7 @@ import * as Logs from 'src/services/logs'
 import * as Sync from 'src/services/sync.fg'
 import NavItemComponent from './nav-item.vue'
 
-const props = defineProps<{ panelBarIndex: number; }>()
+const props = defineProps<{ panelBarIndex: number }>()
 
 const HIDDEN_PANELS_BTN: T.NavBtn = {
   id: 'hidden_panels_btn',

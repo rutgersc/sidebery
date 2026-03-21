@@ -6,7 +6,7 @@
   @drop="onDrop")
   ScrollBox(ref="scrollBox")
     .bookmarks-tree(v-if="!state.unrendered && panel.reactive.viewMode === 'tree'")
-      DragAndDropPointer(:panelId="panel.id" :subPanel="false")
+      DragAndDropPointer(v-if="(panelBarIndex ?? 0) === 0" :panelId="panel.id" :subPanel="false")
       BookmarkNode.root-node(v-for="nodeId in root" :key="nodeId" :nodeId="nodeId" :panelId="panel.id")
 
     .bookmarks-history(v-if="!state.unrendered && panel.reactive.viewMode === 'history'")
@@ -67,7 +67,7 @@ interface BookmarksGroup {
 
 let scrollBoxEl: HTMLElement | undefined
 
-const props = defineProps<{ panel: T.BookmarksPanel; panelBarIndex?: number }>()
+const props = defineProps<{ panel: T.BookmarksPanel }>()
 
 const scrollBox = ref<T.ScrollBoxComponent | null>(null)
 const state = reactive({
@@ -76,11 +76,7 @@ const state = reactive({
   expandedHistoryGroups: [true, true],
 })
 
-const isActive = computed<boolean>(() =>
-  props.panel.id === ((props.panelBarIndex ?? 0) === 0
-    ? Sidebar.reactive.activePanelId
-    : Sidebar.reactive.activePanelId2)
-)
+const isActive = computed<boolean>(() => props.panel.id === Sidebar.reactive.activePanelId)
 const isFiltering = computed<boolean>(() => Search.reactive.active)
 const root = computed(
   () => props.panel.reactive.filteredBookmarkIds ?? props.panel.reactive.bookmarkIds ?? []
@@ -251,7 +247,7 @@ watch(isActive, (c, p) => {
 onMounted(() => {
   props.panel.component = publicInterface
 
-  if (scrollBox.value) {
+  if (scrollBox.value && (props.panelBarIndex ?? 0) === 0) {
     Sidebar.setPanelScrollBox(props.panel.id, scrollBox.value)
     scrollBoxEl = scrollBox.value.getScrollBox() ?? undefined
     if (scrollBoxEl) Sidebar.setPanelEls(props.panel.id, { scrollBox: scrollBoxEl })
