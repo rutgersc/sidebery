@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, provide } from 'vue'
 import { translate } from 'src/dict'
 import type { ScrollBoxComponent, TabsPanel } from 'src/types'
 import * as E from 'src/enums'
@@ -64,6 +64,7 @@ import DragAndDropPointer from './dnd-pointer.vue'
 import AnimatedTabList from './animated-tab-list.vue'
 
 const props = defineProps<{ panel: TabsPanel; panelBarIndex?: number }>()
+provide('panelBarIndex', props.panelBarIndex ?? 0)
 const scrollBox = ref<ScrollBoxComponent | null>(null)
 const bottomBarSpaceNeeded =
   Settings.state.subPanelRecentlyClosedBar ||

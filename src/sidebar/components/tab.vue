@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, inject } from 'vue'
 import type { DragInfo, DragItem, Tab } from 'src/types'
 import { TabStatus, DragType, DropType, MenuType } from 'src/enums'
 import * as Settings from 'src/services/settings'
@@ -97,6 +97,7 @@ import * as Logs from 'src/services/logs'
 import * as Preview from 'src/services/tabs.fg.preview'
 
 const props = defineProps<{ tabId: ID }>()
+const panelBarIndex = inject<number>('panelBarIndex', 0)
 const tab = Tabs.byId[props.tabId] as Tab
 const iconOnly =
   tab.pinned &&
@@ -125,6 +126,8 @@ const tabColor = computed<string>(() => {
 })
 
 onMounted(() => {
+  if (panelBarIndex !== 0) return
+
   if (titleEl.value) tab.titleEl = titleEl.value
   if (favImgEl.value) tab.favImgEl = favImgEl.value
   if (favSvgUseEl.value) tab.favSvgUseEl = favSvgUseEl.value
